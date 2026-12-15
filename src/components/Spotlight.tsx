@@ -47,10 +47,7 @@ export function Spotlight() {
           <br />
           a tua reunião.
         </h2>
-        <p>
-          Um institucional bem feito entra na sala antes de ti. Mostra a escala, a seriedade e o cuidado
-          da empresa em menos tempo do que dura um café.
-        </p>
+   
       </div>
       <div className="sp-screen">
         <VideoSlot slot="destaque" />

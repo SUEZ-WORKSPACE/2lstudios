@@ -38,6 +38,10 @@ export function Process() {
         <ol className="pr-strip">
           {process.map((p, i) => (
             <li className={`pr-frame${i % 2 ? " neg" : ""}`} key={p.n}>
+              <div className="pr-frame-bg" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt="" loading="lazy" />
+              </div>
               <span className="mono pr-n">{p.n}A</span>
               <h3>{p.title}</h3>
               <p>{p.text}</p>

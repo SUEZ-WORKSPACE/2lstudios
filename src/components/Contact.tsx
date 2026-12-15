@@ -7,6 +7,59 @@ import { CAMERA, ELL, MARK_VIEWBOX, TWO } from "./Logo";
 
 const STRIPES = Array.from({ length: 12 }, (_, i) => i);
 
+type SocialKind = "whatsapp" | "instagram" | "facebook" | "tiktok" | "linkedin";
+
+function SocialIcon({ name }: { name: SocialKind }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      {name === "whatsapp" && (
+        <>
+          <path
+            d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L4 20l1.1-3.8A8.5 8.5 0 1 1 20.5 11.5Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9.6 8.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5a5.8 5.8 0 0 0 2.5 2.5c.2.1.4.1.5 0l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.4.7-.5.3-1.5.5-2.6.1a9.4 9.4 0 0 1-4.8-4.8c-.4-1.1-.2-2.1.1-2.6Z"
+            fill="currentColor"
+          />
+        </>
+      )}
+      {name === "instagram" && (
+        <>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
+          <circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" strokeWidth="1.75" />
+          <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" />
+        </>
+      )}
+      {name === "facebook" && (
+        <path
+          d="M14.5 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H9v2.8h2.5v7h3Z"
+          fill="currentColor"
+        />
+      )}
+      {name === "tiktok" && (
+        <path
+          d="M14.5 4h2.4c.3 1.9 1.5 3.3 3.4 3.7v2.5a6.2 6.2 0 0 1-3.4-1.1v5.3a5.2 5.2 0 1 1-4.5-5.1v2.6a2.7 2.7 0 1 0 2.1 2.6V4Z"
+          fill="currentColor"
+        />
+      )}
+      {name === "linkedin" && (
+        <>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
+          <circle cx="8" cy="8.2" r="1.1" fill="currentColor" />
+          <path
+            d="M7 11h2v6H7v-6Zm4 0h1.9v.9c.4-.6 1.2-1.1 2.2-1.1 1.7 0 2.9 1.1 2.9 3.1V17h-2v-2.8c0-.9-.4-1.5-1.3-1.5s-1.5.6-1.5 1.5V17H11v-6Z"
+            fill="currentColor"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function Stick({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
@@ -68,7 +121,8 @@ export function Contact() {
       `Contacto: ${f.get("contacto")}`,
       `Ideia: ${f.get("ideia") || "-"}`,
     ].join("\n");
-    const url = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(body)}`;
+    const whatsappDigits = contact.whatsapp.replace(/\D/g, "");
+    const url = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(body)}`;
 
     const stick = root.current!.querySelector<HTMLElement>(".cl-top")!;
     animate(stick, {
@@ -83,27 +137,41 @@ export function Contact() {
     });
   };
 
+  const whatsappDigits = contact.whatsapp.replace(/\D/g, "");
+  const socials: { name: SocialKind; label: string; href: string }[] = [
+    { name: "whatsapp", label: `WhatsApp ${contact.whatsappLabel}`, href: `https://wa.me/${whatsappDigits}` },
+    { name: "instagram", label: "Instagram", href: contact.instagram },
+    { name: "facebook", label: "Facebook", href: contact.facebook },
+    { name: "tiktok", label: "TikTok", href: contact.tiktok },
+    { name: "linkedin", label: "LinkedIn", href: contact.linkedin },
+  ];
+
   const today = new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
 
   return (
     <section className="ct" ref={root} id="contacto" data-scene="08 / Acção">
-      <div className="ct-grid">
-        <div className="ct-copy">
-          <h2>
-            Luz.
-            <br />
-            Câmara.
-            <br />
-            <em>Falta a tua marca.</em>
-          </h2>
-          <p>Preenche a claquete e carrega em Acção: a mensagem segue para o nosso WhatsApp. Respondemos com uma ideia, não com uma tabela de preços.</p>
-          <div className="ct-links mono">
-            <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer" data-focus>WhatsApp {contact.whatsappLabel}</a>
-            <a href={contact.instagram} data-focus>Instagram</a>
-            <a href={contact.facebook} data-focus>Facebook</a>
-            <a href={contact.linkedin} data-focus>LinkedIn</a>
+      {contact.bgImage && (
+        <div className="ct-bg" aria-hidden="true">
+          <div className="ct-bg-sticky">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={contact.bgImage} alt="" />
           </div>
         </div>
+      )}
+      <div className="ct-grid">
+        <header className="ct-copy">
+          <span className="ct-eyebrow mono">08 / Contacto directo</span>
+          <h2 className="ct-title">
+            <span className="block">Luz. Câmara.</span>
+            <em>Falta a sua marca.</em>
+          </h2>
+          <div className="ct-lead">
+            <p className="ct-lead-kicker mono">Preencha a claquete e carregue em Acção</p>
+            <p className="ct-lead-body">
+              A mensagem segue directamente para o nosso WhatsApp. Respondemos com uma ideia, não com uma tabela de preços.
+            </p>
+          </div>
+        </header>
 
         <form className="cl-board" onSubmit={submit}>
           <div className="cl-sticks">
@@ -129,7 +197,7 @@ export function Contact() {
             </label>
             <label className="cl-wide">
               <span className="mono">A ideia</span>
-              <textarea name="ideia" rows={2} placeholder="O que precisas de mostrar?" />
+              <textarea name="ideia" rows={2} placeholder="O que precisa de mostrar?" />
             </label>
             <div className="cl-meta mono">
               <span>Dir. 2L Studio</span>
@@ -141,6 +209,25 @@ export function Contact() {
             </button>
           </div>
         </form>
+
+        <div className="ct-links mono">
+          {socials.map((s) => {
+            const external = s.href !== "#";
+            return (
+              <a
+                key={s.name}
+                className="ct-link"
+                href={s.href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noreferrer" : undefined}
+                data-focus
+              >
+                <SocialIcon name={s.name} />
+                <span>{s.label}</span>
+              </a>
+            );
+          })}
+        </div>
       </div>
 
       <footer className="ft">

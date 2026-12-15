@@ -50,7 +50,9 @@ export function createLens(canvas: HTMLCanvasElement) {
   key.position.set(-4, 5, 7);
   const rim = new THREE.DirectionalLight(0xffffff, 3.2);
   rim.position.set(6, -2, -5);
-  scene.add(key, rim);
+  const accent = new THREE.PointLight(0xe5352b, 1.4, 16);
+  accent.position.set(-3.5, 1.8, -2.5);
+  scene.add(key, rim, accent);
 
   const lens = new THREE.Group();
   scene.add(lens);
@@ -166,7 +168,17 @@ export function createLens(canvas: HTMLCanvasElement) {
   lens.add(dome);
 
   // Estado
-  const state = { open: 0, progress: 0 };
+  const state = {
+    open: 0,
+    progress: 0,
+    poseX: 2.35,
+    poseY: -0.08,
+    poseZ: 0,
+    rotX: 0.18,
+    rotY: -0.64,
+    focusOffset: 0,
+    irisScale: 1,
+  };
   const pointer = { x: 0, y: 0, cx: 0, cy: 0 };
   let portrait = false;
   let visible = true;
@@ -204,17 +216,18 @@ export function createLens(canvas: HTMLCanvasElement) {
     const p = state.progress;
     const e = p * p * (3 - 2 * p);
     const intro = 1 - state.open;
-    const baseY = (portrait ? -0.42 : -0.66) * (1 - e) - intro * 0.9;
-    const baseX = 0.2 * (1 - e) + intro * 0.25;
+    const baseY = (portrait ? state.rotY * 0.65 : state.rotY) * (1 - e) - intro * 0.9;
+    const baseX = state.rotX * (1 - e) + intro * 0.25;
 
     lens.rotation.y = baseY + pointer.cx * 0.26 * (1 - e) + Math.sin(t * 0.4) * 0.018;
     lens.rotation.x = baseX + pointer.cy * 0.18 * (1 - e) + Math.cos(t * 0.33) * 0.012;
-    lens.position.x = (portrait ? 0 : 2.3) * (1 - e);
-    lens.position.y = (portrait ? 1.3 : -0.1) * (1 - e);
-    lens.position.z = e * 5.4 + intro * -3;
+    lens.position.x = (portrait ? state.poseX * 0.2 : state.poseX) * (1 - e);
+    lens.position.y = (portrait ? 1.55 + state.poseY * 0.22 : state.poseY) * (1 - e);
+    lens.position.z = state.poseZ * (1 - e) + e * 5.4 + intro * -3;
 
-    focus.rotation.z = e * 1.4;
-    setIris(IRIS_MIN + (IRIS_MAX - IRIS_MIN) * state.open * (1 - e));
+    focus.rotation.z = state.focusOffset * (1 - e) + e * 1.4;
+    const targetIris = IRIS_MIN + (IRIS_MAX - IRIS_MIN) * state.open * state.irisScale * (1 - e);
+    setIris(targetIris);
 
     renderer.render(scene, camera);
   }

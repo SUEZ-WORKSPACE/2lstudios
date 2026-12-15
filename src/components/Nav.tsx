@@ -8,7 +8,7 @@ const LINKS = [
   { href: "#showreel", label: "Showreel" },
   { href: "#servicos", label: "Serviços" },
   { href: "#processo", label: "Processo" },
-  { href: "#artes", label: "Design e redes" },
+  { href: "#artes", label: "Passatempo" },
   { href: "#contacto", label: "Contacto" },
 ];
 
